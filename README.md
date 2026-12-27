@@ -257,19 +257,28 @@ flowchart TD
 
 The live application is connected to the public GitHub repository's `main` branch through a Render Web Service. Render installs `requirements.txt`, starts the application with Gunicorn, and supplies the production PostgreSQL connection through the service environment. Render uses `/health` to check service health.
 
-## Testing
+## Automated Tests
 
-The deployed application was verified with:
+StudentHub includes a pytest suite covering key application behavior:
 
-- Signup, login, dashboard access, and logout using a disposable test account
-- Authenticated assignment, note, and task API operations
-- Assignment, note, and task create, update, delete, and task-toggle operations
-- Dashboard statistics and recent-data API responses
-- Session rejection after logout
-- Health endpoint and core page checks for `/`, `/login`, and `/signup`
-- Deployment verification against the live Render service and current `main` commit
+- Health endpoint and security response headers
+- Rejection of unauthenticated API requests
+- CSRF protection for state-changing API requests
+- Assignment create, read, update, and delete operations
+- Notes and tasks API behavior, including task completion
+- Cross-account assignment access protection
 
-Ownership-scoped routes and authorization checks were reviewed during deployment verification. A dedicated cross-account isolation test suite would be a useful future addition.
+Run the tests locally from the repository root:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+The test configuration uses an isolated in-memory SQLite database and a test-only secret key. It does not require the production database or deployment credentials.
+
+GitHub Actions runs the test suite on pushes to `main`, pushes to portfolio branches, and pull requests targeting `main`. A passing workflow is required evidence before merging; tests should not be described as passing until the workflow result is green.
+
 
 ## Screenshots
 
