@@ -553,14 +553,26 @@
                 const wrap = document.createElement("div");
                 wrap.className = "assignment-card";
                 wrap.style.padding = "1rem";
-                wrap.innerHTML = `
-                    <h2 style="font-size: 1.05rem; margin-bottom: 0.4rem;">${item.title}</h2>
-                    <p class="assignment-meta">
-                        <span>${item.subject}</span>
-                        <span>Due ${item.due_date}</span>
-                        <span class="status-badge">${item.status}</span>
-                    </p>
-                `;
+                const title = document.createElement("h2");
+                title.style.fontSize = "1.05rem";
+                title.style.marginBottom = "0.4rem";
+                title.textContent = item.title || "Untitled assignment";
+
+                const meta = document.createElement("p");
+                meta.className = "assignment-meta";
+
+                const subject = document.createElement("span");
+                subject.textContent = item.subject || "No subject";
+
+                const dueDate = document.createElement("span");
+                dueDate.textContent = `Due ${item.due_date || "No due date"}`;
+
+                const status = document.createElement("span");
+                status.className = "status-badge";
+                status.textContent = item.status || "Unknown";
+
+                meta.append(subject, dueDate, status);
+                wrap.append(title, meta);
                 list.appendChild(wrap);
             });
             recentAssignments.appendChild(list);
@@ -582,13 +594,25 @@
                 const wrap = document.createElement("div");
                 wrap.className = "task-card";
                 wrap.style.padding = "1rem";
-                wrap.innerHTML = `
-                    <h2 style="font-size: 1.05rem; margin-bottom: 0.4rem;">${item.title}</h2>
-                    <p class="assignment-meta">
-                        <span>Due ${item.due_date}</span>
-                        <span class="task-status ${item.completed ? "task-status-complete" : "task-status-pending"}">${item.completed ? "Completed" : "Pending"}</span>
-                    </p>
-                `;
+                const title = document.createElement("h2");
+                title.style.fontSize = "1.05rem";
+                title.style.marginBottom = "0.4rem";
+                title.textContent = item.title || "Untitled task";
+
+                const meta = document.createElement("p");
+                meta.className = "assignment-meta";
+
+                const dueDate = document.createElement("span");
+                dueDate.textContent = `Due ${item.due_date || "No due date"}`;
+
+                const status = document.createElement("span");
+                status.className = item.completed
+                    ? "task-status task-status-complete"
+                    : "task-status task-status-pending";
+                status.textContent = item.completed ? "Completed" : "Pending";
+
+                meta.append(dueDate, status);
+                wrap.append(title, meta);
                 list.appendChild(wrap);
             });
             recentTasks.appendChild(list);
