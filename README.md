@@ -2,9 +2,9 @@
 
 StudentHub is a Flask-based student productivity platform for managing assignments, study notes, and tasks in one authenticated workspace. It combines server-rendered pages with JavaScript-powered REST APIs and uses SQLite locally with PostgreSQL in production.
 
-## Live Demo
+## Deployment Status
 
-https://studenthub-hnhg.onrender.com
+The project has been deployed to Render previously, but the live service is currently experiencing a PostgreSQL hostname-resolution issue. The demo is temporarily unavailable while the deployment configuration is being investigated. The source code and local setup instructions remain available in this repository.
 
 ## Features
 
@@ -255,21 +255,11 @@ flowchart TD
 	Flask --> PostgreSQL[Render PostgreSQL]
 ```
 
-The live application is connected to the public GitHub repository's `main` branch through a Render Web Service. Render installs `requirements.txt`, starts the application with Gunicorn, and supplies the production PostgreSQL connection through the service environment. Render uses `/health` to check service health.
+The intended deployment uses a Render Web Service connected to the GitHub repository. Render installs `requirements.txt`, starts the application with Gunicorn, and supplies the PostgreSQL connection through the service environment. The current deployment has a database hostname-resolution issue, so deployment availability should not be assumed.
 
 ## Testing
 
-The deployed application was verified with:
-
-- Signup, login, dashboard access, and logout using a disposable test account
-- Authenticated assignment, note, and task API operations
-- Assignment, note, and task create, update, delete, and task-toggle operations
-- Dashboard statistics and recent-data API responses
-- Session rejection after logout
-- Health endpoint and core page checks for `/`, `/login`, and `/signup`
-- Deployment verification against the live Render service and current `main` commit
-
-Ownership-scoped routes and authorization checks were reviewed during deployment verification. A dedicated cross-account isolation test suite would be a useful future addition.
+Automated tests are available in the repository's GitHub Actions workflow. Earlier deployment checks covered core authentication and CRUD workflows, but the live service is currently unavailable because of the database connection issue described above. Do not treat those earlier checks as confirmation that the current deployment is healthy. A dedicated cross-account isolation test suite would be a useful future addition.
 
 ## Screenshots
 
