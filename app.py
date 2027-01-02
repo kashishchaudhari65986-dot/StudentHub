@@ -27,7 +27,9 @@ app.config["SQLALCHEMY_DATABASE_URI"] = database_uri_from_environment(
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app_environment = os.environ.get("STUDENTHUB_ENV", "development").lower()
-is_production = app_environment == "production"
+# Render sets RENDER=true automatically; enforce production defaults there too.
+is_render = os.environ.get("RENDER", "").lower() == "true"
+is_production = app_environment == "production" or is_render
 secret_key = os.environ.get("STUDENTHUB_SECRET_KEY") or os.environ.get("SECRET_KEY")
 if is_production and not secret_key:
     raise RuntimeError("A production secret key must be set in the environment.")

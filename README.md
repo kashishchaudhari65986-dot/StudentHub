@@ -62,14 +62,14 @@ The project has been deployed to Render previously, but the live service is curr
 
 ```mermaid
 flowchart TD
-	Browser --> Frontend[HTML / CSS / JavaScript]
-	Frontend --> Flask
-	Flask --> Templates[Jinja templates]
-	Flask --> APIs[REST APIs]
-	Flask --> Auth[Authentication / Authorization]
-	Flask --> SQLAlchemy
-	SQLAlchemy --> PostgreSQL[PostgreSQL production]
-	SQLAlchemy --> SQLite[SQLite local]
+  Browser --> Frontend[HTML / CSS / JavaScript]
+  Frontend --> Flask
+  Flask --> Templates[Jinja templates]
+  Flask --> APIs[REST APIs]
+  Flask --> Auth[Authentication / Authorization]
+  Flask --> SQLAlchemy
+  SQLAlchemy --> PostgreSQL[PostgreSQL production]
+  SQLAlchemy --> SQLite[SQLite local]
 ```
 
 The browser receives application pages from Flask and uses JavaScript `fetch()` for interactive data operations. Flask renders Jinja templates, exposes JSON endpoints, and enforces authentication, CSRF protection, validation, and ownership checks. Flask-SQLAlchemy provides the database layer, with the database URL selecting PostgreSQL in production and SQLite for local development.
@@ -224,6 +224,7 @@ Set a local secret in PowerShell. Leave `DATABASE_URL` unset to use the local SQ
 
 ```powershell
 $env:STUDENTHUB_SECRET_KEY = "use-a-local-secret"
+$env:STUDENTHUB_ENV = "development"
 ```
 
 ### 6. Run Flask locally
@@ -243,16 +244,19 @@ The built-in Flask server is intended for local development. Render uses Gunicor
 Only variable names are documented here; values belong in the local shell or Render environment settings and should never be committed.
 
 - `STUDENTHUB_SECRET_KEY`: Secret used to sign Flask sessions. Use a strong random value in production.
+- `STUDENTHUB_ENV`: Optional explicit environment label. Set to `development` locally or `production` on other production hosts.
 - `DATABASE_URL`: Optional database connection string. When set in production, it selects the managed PostgreSQL database; when unset locally, StudentHub falls back to SQLite.
+
+Render automatically sets `RENDER=true`. StudentHub now detects that platform flag and enables production behavior there even if `STUDENTHUB_ENV` was not manually added. This makes secure session cookies mandatory on Render and keeps Flask debug mode disabled. A production secret key is still required.
 
 ## Deployment
 
 ```mermaid
 flowchart TD
-	GitHub[GitHub main branch] --> Render[Render Web Service]
-	Render --> Gunicorn[Gunicorn]
-	Gunicorn --> Flask[Flask application]
-	Flask --> PostgreSQL[Render PostgreSQL]
+  GitHub[GitHub main branch] --> Render[Render Web Service]
+  Render --> Gunicorn[Gunicorn]
+  Gunicorn --> Flask[Flask application]
+  Flask --> PostgreSQL[Render PostgreSQL]
 ```
 
 The intended deployment uses a Render Web Service connected to the GitHub repository. Render installs `requirements.txt`, starts the application with Gunicorn, and supplies the PostgreSQL connection through the service environment. The current deployment has a database hostname-resolution issue, so deployment availability should not be assumed.
